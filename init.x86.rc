@@ -37,6 +37,9 @@ on early-fs
 on fs
     mkdir /mnt/vendor/shared 0770 system system
     mount_all /fstab.${ro.hardware}
+    # FirmwareTool persistence, early point after /data is mounted: bind
+    # /data/vendor_fw over /vendor/firmware before wifi/BT modules load.
+    exec u:r:init:s0 -- /system/bin/logwrapper /system/bin/sh /system/etc/init.sh vendor-fw-overlay
 
 on post-fs
     exec u:r:init:s0 -- /system/bin/logwrapper /system/bin/sh /system/etc/init.sh

@@ -1,0 +1,17 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// FirmwareTool: lets users swap WiFi/BT firmware files for USB dongles.
+// Root actions go through Magisk su (no init service, no daemon).
+android_app {
+    name: "FirmwareTool",
+
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    certificate: "platform",
+    platform_apis: true,
+    system_ext_specific: true,
+}

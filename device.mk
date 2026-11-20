@@ -76,6 +76,11 @@ $(call inherit-product-if-exists, vendor/google/proprietary/widevine-prebuilt/wi
 # c2.intel.* в этой сборке не работал. Аппаратное декодирование видео
 # недоступно, система использует программные кодеки.
 
+# Firmware Tool: подмена прошивок WiFi/BT dongles через bind-mount
+# (файлы в /data/vendor_fw, применение через Magisk su, persistence в init.sh).
+PRODUCT_PACKAGES += \
+    FirmwareTool
+
 PRODUCT_PACKAGES_DEBUG += \
     update_engine_client
 
