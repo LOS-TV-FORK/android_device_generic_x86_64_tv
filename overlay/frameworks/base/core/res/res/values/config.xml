@@ -206,6 +206,17 @@
     <!-- Multi-Window Tweaks -->
     <bool name="config_supportsMultiWindow">true</bool>
     <bool name="config_supportsSplitScreenMultiWindow">true</bool>
-    
+
+    <!-- 0 = SWITCHING_TYPE_NONE: on a fresh install (no persisted
+         MATCH_CONTENT_FRAME_RATE) do not let apps switch the refresh rate. The user can
+         still allow it explicitly via TV settings "Match content frame rate". -->
+    <integer name="config_modeSwitchingTypeDefault">0</integer>
+
+    <!-- Task snapshots for the launcher's recents previews (x86_64 TV).
+         Half screen resolution in RGB_565: ~1 MiB per task in RAM instead of ~8 MiB.
+         lowRes MUST be strictly less than highRes (validation throws otherwise). -->
+    <item name="config_highResTaskSnapshotScale" format="float" type="dimen">0.5</item>
+    <item name="config_lowResTaskSnapshotScale" format="float" type="dimen">0.25</item>
+    <bool name="config_use16BitTaskSnapshotPixelFormat">true</bool>
 
 </resources>
