@@ -20,8 +20,12 @@ CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 # Intel Houdini (obsolete native bridge, conflicts with ndk_translation).
 # Keep ndk_translation as the only ARM-on-x86 bridge (BoardConfig default).
 #export ANDROID_USE_INTEL_HOUDINI=true
-if [ "$SKIP_AG_DOWNLOADS" != "true" ]; then
+# aaropa download.sh: skipped by default (it only needs to run once).
+# Set RUN_AG_DOWNLOADS=true to force it.
+if [ "$RUN_AG_DOWNLOADS" = "true" ]; then
 bash bootable/aaropa/download.sh
+fi
+if [ "$SKIP_AG_DOWNLOADS" != "true" ]; then
 bash ${CURRENT_DIR}/download_sof-firmware.sh
 bash ${CURRENT_DIR}/download_ids.sh
 bash ${CURRENT_DIR}/download_toolchain.sh
