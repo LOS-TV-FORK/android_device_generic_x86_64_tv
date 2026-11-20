@@ -1,0 +1,9 @@
+// TvSettings (two-panel) loads libtvsettings_vulkan via System.loadLibrary; with
+// the nested system-only layout nativeloader rejects /system/system_ext/lib64 for
+// app namespaces unless the library is declared public.
+prebuilt_etc {
+    name: "tvsettings_public_libraries_system_ext",
+    src: "etc/public.libraries.system_ext.txt",
+    filename: "public.libraries.txt",
+    system_ext_specific: true,
+}

@@ -128,3 +128,7 @@ PRODUCT_PACKAGES += \
 # Native live installer (inert unless booted live from ISO)
 PRODUCT_PACKAGES += \
     NativeInstaller
+
+# Declare libtvsettings_vulkan.so public (nested system_ext layout)
+PRODUCT_PACKAGES += \
+    tvsettings_public_libraries_system_ext
