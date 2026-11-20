@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Build-time resource overlay for the Updater (org.lineageos.updater).
+
+     Bakes our GitHub OTA endpoint into the firmware so "System updates"
+     works out of the box, no per-device configuration needed:
+
+       - builds.json is a static file in the LOS-TV-FORK/x86_64_tv-ota
+         repository, one per device: <device>/builds.json. The app
+         substitutes the {device} placeholder itself
+         (UpdatesNetworkDataSource.serverUrl), so this URL works for any
+         product we publish a directory for. raw.githubusercontent.com
+         serves it directly with HTTP 200 - required, the app's OkHttp
+         client is configured with followRedirects(false).
+       - Individual OTA zips are GitHub Release assets; their download
+         URLs (https://github.com/.../releases/download/...) 302-redirect
+         to objects.githubusercontent.com, which is fine: the zip
+         downloader (HttpURLConnectionClient) handles redirects manually
+         and preserves the Range header.
+
+     Runtime override (still working):
+       cmdline SET_CUSTOM_OTA_URI=...  -> lineage.updater.uri (init.sh)
+       or:    adb shell su 0 setprop lineage.updater.uri <url>
+
+     NOTE for releases: never publish an OTA zip built before this overlay
+     landed - it still points the firmware's Updater at the empty stock
+     download.lineageos.org endpoint.
+-->
+<resources>
+    <string name="updater_server_url" translatable="false"
+            >https://raw.githubusercontent.com/LOS-TV-FORK/x86_64_tv-ota/main/{device}/builds.json</string>
+</resources>
