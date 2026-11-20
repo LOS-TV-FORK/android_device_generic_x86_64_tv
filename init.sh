@@ -170,6 +170,117 @@ function init_hal_brcm_wifi()
 	esac
 }
 
+# TEMPORARY WORKAROUND (los-audio-rescue) — remove once the kernel-side
+# root cause is understood and fixed.
+#
+# On some Elkhart Lake boards (HP Pro t550, PCI 8086:4b58) the HDA codec
+# probe intermittently fails hard: the controller binds (snd_hda_intel),
+# but the codec probe dies with "azx_get_response timeout" / "rates == 0"
+# ending in "Cannot probe codecs, giving up". No ALSA card is created, so
+# the whole audio userspace is dead ("Unable to find the mixer") for the
+# entire boot. The trigger is boot/environment-dependent and not yet
+# isolated; this userspace fallback retries the probe at bootcomplete by
+# unloading/reloading the controller module, escalating module parameters
+# that change the codec access mode and bus mask:
+#   1. fresh reload (no parameters)
+#   2. probe_mask=1            - probe only bus 0 (codec hangs on slot 0)
+#   3. probe_mask=1 single_cmd - bypass the CORB/RIRB DMA rings entirely
+# Codec driver modules (snd_hda_codec*) are deliberately NOT touched:
+# when the controller rebinds, hda_core re-enumerates codec devices and
+# the already loaded codec drivers rebind automatically.
+# Safety: no-op unless ALL of these hold -
+#   a) persist.sys.los.audio.rescue is exactly "1" (opt IN; disabled by default),
+#      enable from CLI: adb shell setprop persist.sys.los.audio.rescue 1 (+ reboot),
+#   b) a PCI audio device is present (no rescue for USB-only machines),
+#   c) /proc/asound/cards is empty (any card present = healthy boot),
+#   d) dmesg contains the exact kernel failure signature above.
+# Healthy machines spend a few milliseconds on gates and return.
+function _audio_rescue_log()
+{
+	echo "los-audio-rescue: $1" > /dev/kmsg 2>/dev/null
+	log -t los-audio-rescue "$1" 2>/dev/null
+}
+
+function _audio_rescue_try()
+{
+	rmmod snd_hda_intel 2>/dev/null
+	sleep 1
+	modprobe snd_hda_intel $* 2>/dev/null
+	sleep 6
+	[ -d /proc/asound/card0 ]
+}
+
+function init_hal_audio_rescue()
+{
+	[ "$(getprop persist.sys.los.audio.rescue)" = "1" ] || return 0
+
+	lspci 2>/dev/null | grep -qi audio || return 0
+	[ -n "$(cat /proc/asound/cards 2>/dev/null)" ] && return 0
+	dmesg 2>/dev/null | grep -q "Cannot probe codecs" || return 0
+
+	_audio_rescue_log "no cards + 'Cannot probe codecs' in dmesg, retrying HDA probe"
+
+	local params
+	for params in "" "probe_mask=1" "probe_mask=1 single_cmd=1"; do
+		if _audio_rescue_try $params; then
+			_audio_rescue_log "recovered with params='$params'"
+			break
+		fi
+		_audio_rescue_log "attempt with params='$params' failed"
+	done
+	[ -d /proc/asound/card0 ] || {
+		_audio_rescue_log "all attempts failed, giving up"
+		return 0
+	}
+
+	# Unmute defaults for the freshly created card(s) (subset of the
+	# defaults in init_hal_audio_bootcomplete(); the alsa state restore
+	# path below uses /data/vendor/asound.state, which predates this card)
+	local c i
+	for c in $(grep '\[.*\]' /proc/asound/cards | awk '{print $1}'); do
+		alsa_amixer -c $c set Master on
+		alsa_amixer -c $c set Master 100%
+		alsa_amixer -c $c set Headphone on
+		alsa_amixer -c $c set Headphone 100%
+		alsa_amixer -c $c set Speaker on
+		alsa_amixer -c $c set Speaker 100%
+		alsa_amixer -c $c set PCM 100% unmute
+		for i in 1 2 3 4 5 6 7; do
+			alsa_amixer -c $c cset "name='IEC958 Playback Switch',index=$i" on 2>/dev/null
+		done
+	done
+
+	# The HAL started while the card was still missing (its cached card
+	# slots stayed empty, so its next open_output_stream re-scans, but the
+	# AudioPolicyManager of the running audioserver gave up on the module):
+	# bounce audioserver so the new card is picked up by policy/hal.
+	stop audioserver
+	start audioserver
+}
+
+function init_vendor_fw_overlay()
+{
+# Firmware tool overlay: /data/vendor_fw mirrors the /vendor/firmware
+# layout. Every file found there is bind-mounted over the matching
+# /vendor/firmware file, so a user-selected firmware survives reboots
+# and full-image OTA (which rewrite system/vendor but not /data).
+# Removing the file from /data/vendor_fw undoes the swap on next boot.
+# Runs as init (root), no su needed at boot time.
+	local ff dir
+	[ -d /data/vendor_fw ] || return 0
+	find /data/vendor_fw -type f 2>/dev/null | while IFS= read -r ff; do
+		dir=${ff#/data/vendor_fw}
+		dir=${dir#/}
+		[ -n "$dir" ] || continue
+		target=/vendor/firmware/$dir
+		[ -f "$target" ] || continue
+		grep -q " $target " /proc/mounts && continue
+		mount -o bind "$ff" "$target"
+		log -t los-fwoverlay "bind $dir: $?"
+	done
+	return 0
+}
+
 function init_hal_audio_bootcomplete()
 {
 	if [ -e "/data/vendor/asound.state" ]; then
@@ -950,9 +1061,14 @@ function set_custom_ota()
 				if [ -z "$1" ]; then
 					case $c in
 						# Set TimeZone
-						SET_CUSTOM_OTA_URI=*)
-							setprop bliss.updater.uri "$SET_CUSTOM_OTA_URI"
-							;;
+					SET_CUSTOM_OTA_URI=*)
+						# The Updater app reads lineage.updater.uri
+						# (Updater app/src/main/java/org/lineageos/updater/
+						# deviceinfo/DeviceInfoUtils.kt PROP_UPDATER_URI).
+						# 'bliss.updater.uri' was never read by this app and
+						# made the SET_CUSTOM_OTA_URI cmdline hook dead.
+						setprop lineage.updater.uri "$SET_CUSTOM_OTA_URI"
+						;;
 					esac
 				fi
 				;;
@@ -1058,6 +1174,17 @@ function do_bootcomplete()
     if [ "$POWER_NONBOOT_CPU_OFF" -ge 1 ]; then
         set_property power.nonboot-cpu-off 1
     fi
+
+	# TEMPORARY WORKAROUND (los-audio-rescue): retry a failed kernel HDA
+	# codec probe BEFORE any audio userspace init runs, so that a rescued
+	# card goes through the normal bootcomplete audio path. Disabled by
+	# default: run only when persist.sys.los.audio.rescue = "1" (opt-in).
+	# See the comment block above init_hal_audio_rescue().
+	init_hal_audio_rescue
+
+	# FirmwareTool persistence: re-apply user firmware overrides
+	# (/data/vendor_fw → bind mount over /vendor/firmware).
+	init_vendor_fw_overlay
 
 	# initialize audio in bootcomplete
 	init_hal_audio_bootcomplete
@@ -1234,6 +1361,9 @@ hw_sh=/vendor/etc/init.sh
 case "$1" in
 	eglsetup)
 		init_egl
+		;;
+	vendor-fw-overlay)
+		init_vendor_fw_overlay
 		;;
 	netconsole)
 		[ -n "$DEBUG" ] && do_netconsole
