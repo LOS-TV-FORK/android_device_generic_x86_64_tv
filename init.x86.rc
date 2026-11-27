@@ -71,6 +71,9 @@ on post-fs-data
 
 on boot
     setprop ro.radio.use-ppp yes
+    # Intel 7260/7265 cannot run 100% duty LE scan concurrently with a
+    # BR/EDR inquiry; sequence the LE scan phase after classic discovery.
+    setprop bluetooth.inquiry.defer_le_scan true
     setprop status.battery.state Slow
     setprop status.battery.level 5
     setprop status.battery.level_raw  50

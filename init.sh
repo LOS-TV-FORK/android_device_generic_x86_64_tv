@@ -273,6 +273,8 @@ function init_vendor_fw_overlay()
 		dir=${dir#/}
 		[ -n "$dir" ] || continue
 		target=/vendor/firmware/$dir
+		# vendor may ship only the .zst variant; make a mount point
+		[ -f "$target" ] || { mkdir -p "$(dirname "$target")" 2>/dev/null; : > "$target" 2>/dev/null; }
 		[ -f "$target" ] || continue
 		grep -q " $target " /proc/mounts && continue
 		mount -o bind "$ff" "$target"
