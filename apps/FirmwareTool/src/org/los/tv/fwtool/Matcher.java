@@ -245,11 +245,12 @@ final class Matcher {
         return isBt && f.drivers.isEmpty() && f.base.startsWith("rtl_bt/");
     }
 
-    /** Source: btintel.c MODULE_FIRMWARE ibt-11-*.sfi / ibt-12-*.sfi. */
+    /** Legacy ROM 726x load runtime-derived ibt-hw-*.bseq (btintel.c:1520),
+     *  not the ibt-11-*.sfi pair; 7265D (0a2b) uses ibt-12-*.sfi. */
     private static String intelBtLegacyPrefix(String pid) {
         if (pid == null) return null;
         String p = norm(pid);
-        if (p.equals("07dc") || p.equals("0a2a")) return "intel/ibt-11-";
+        if (p.equals("07dc") || p.equals("0a2a")) return "intel/ibt-hw-37.7";
         if (p.equals("0a2b")) return "intel/ibt-12-";
         return null;
     }

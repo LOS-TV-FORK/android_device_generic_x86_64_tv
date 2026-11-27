@@ -215,6 +215,7 @@ final class FwStore {
             tmp.delete();
             throw new IllegalStateException("sha256 mismatch: got " + got + " want " + want);
         }
+        Applier.unmountStack(dst.getAbsolutePath());
         dst.delete();
         if (!tmp.renameTo(dst)) throw new IllegalStateException("rename failed");
         if (log != null) log.onLine("sha256 ok: " + got.substring(0, 12) + "…");

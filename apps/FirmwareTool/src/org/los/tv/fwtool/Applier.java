@@ -42,6 +42,15 @@ final class Applier {
             + "run() { if [ -n \"$NS\" ]; then $NS \"$@\"; else \"$@\"; fi; }\n";
     }
 
+    /** Unmount every bind stacked on this path (repeated applies stack). */
+    static void unmountStack(String path) {
+        String script = nsSetup()
+            + "while grep -q ' " + path + " ' /proc/1/mounts 2>/dev/null; do\n"
+            + "  run umount '" + path + "' 2>/dev/null || break\n"
+            + "done\n";
+        Shell.su(script);
+    }
+
     /** Apply a downloaded variant: bind mount its file over the vendor file. */
     static String apply(FwStore.FwFile file, FwStore.Variant v,
             android.content.res.Resources res) throws IllegalStateException {
@@ -54,7 +63,9 @@ final class Applier {
         String script =
             "set -e\n"
             + nsSetup()
-            + "run umount '" + target + "' 2>/dev/null || true\n"
+            + "while grep -q ' " + target + " ' /proc/1/mounts 2>/dev/null; do\n"
+            + "  run umount '" + target + "' 2>/dev/null || break\n"
+            + "done\n"
             // bind mount needs the mount-point file to exist; stock image may
             // only ship the .zst version (plain name absent), make a placeholder
             + "[ -f '" + target + "' ] || ( mkdir -p \"$(dirname '" + target + "')\" && : > '" + target + "' )\n"
