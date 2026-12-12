@@ -246,8 +246,13 @@ DEVICE_MANIFEST_FILE := $(LOCAL_COMMON_TREE)/manifest.xml
 DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE := $(LOCAL_COMMON_TREE)/manifest_framework.xml
 
 BOARD_SEPOLICY_DIRS += $(LOCAL_COMMON_TREE)/sepolicy/celadon/thermal \
-						$(LOCAL_COMMON_TREE)/sepolicy/celadon/thermal/thermal-daemon \
-						vendor/intel/proprietary/houdini/sepolicy
+						$(LOCAL_COMMON_TREE)/sepolicy/celadon/thermal/thermal-daemon
+# The proprietary houdini native bridge is manually copied and must never
+# reach GitHub; only add its sepolicy when the directory is present so the
+# tree builds with and without the translator.
+ifneq ($(wildcard vendor/intel/proprietary/houdini/sepolicy),)
+BOARD_SEPOLICY_DIRS += vendor/intel/proprietary/houdini/sepolicy
+endif
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(LOCAL_COMMON_TREE)/sepolicy/plat_private
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(LOCAL_COMMON_TREE)/sepolicy/public
 BOARD_VENDOR_SEPOLICY_DIRS += $(LOCAL_COMMON_TREE)/sepolicy/vendor
