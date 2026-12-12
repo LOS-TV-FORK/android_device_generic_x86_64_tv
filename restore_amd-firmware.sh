@@ -26,18 +26,29 @@ if [ ! -d "${SRC_ROOT}/amdgpu" ] || [ ! -d "${SRC_ROOT}/radeon" ]; then
     exit 1
 fi
 
+BACKUP_ROOT="${DEST_ROOT}/.replaced-$(date +%Y%m%d-%H%M%S)"
 count=0
+replaced=0
 for family in amdgpu radeon; do
     mkdir -p "${DEST_ROOT}/${family}"
     for src in "${SRC_ROOT}/${family}"/*; do
         [ -f "${src}" ] || continue
         dst="${DEST_ROOT}/${family}/$(basename "${src}").zst"
-        if [ -f "${dst}" ] && zstd -dcq "${dst}" 2>/dev/null | cmp -s - "${src}"; then
-            continue
+        if [ -f "${dst}" ]; then
+            if zstd -dcq "${dst}" 2>/dev/null | cmp -s - "${src}"; then
+                continue
+            fi
+            # Never destroy a pre-existing blob in place: move it aside first.
+            mkdir -p "${BACKUP_ROOT}/${family}"
+            mv "${dst}" "${BACKUP_ROOT}/${family}/$(basename "${dst}").$(date +%s)"
+            replaced=$((replaced + 1))
         fi
         zstd -qf "${src}" -o "${dst}"
         count=$((count + 1))
     done
 done
 
-echo "restore_amd-firmware: ${count} blob(s) (re)compressed into ${DEST_ROOT}"
+echo "restore_amd-firmware: ${count} blob(s) written into ${DEST_ROOT}"
+if [ "${replaced}" -gt 0 ]; then
+    echo "restore_amd-firmware: ${replaced} pre-existing blob(s) that differed were kept in ${BACKUP_ROOT}"
+fi
