@@ -3,10 +3,14 @@ ids/*.ids
 wireless-regdb/regulatory.db*
 
 # Local-only proprietary blobs: MUST NEVER reach GitHub.
-# Restored locally via download scripts / manual copy (see download_*.sh).
+# Restored locally via download scripts / manual copy (see download_*.sh
+# and restore_amd-firmware.sh).
 firmware/
-installer/tools/
-prebuilt/
+
+# prebuilt/: only the SetOrientation APK (Apache-2.0) is committed; keep
+# anything else dropped here out of git.
+prebuilt/*
+!prebuilt/SetOrientation/
 
 # GRUB core image: a packed binary image, not source. Rebuilt locally with
 # grub-mkimage from the .mod files next to it, so it does not belong in git.

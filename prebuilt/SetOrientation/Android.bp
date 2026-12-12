@@ -1,0 +1,22 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// Set Orientation (com.googlecode.eyesfree.setorientation), an app that puts a
+// rotation toggle on screen via an overlay.
+//
+// It ships as a prebuilt because it is no longer built from source here. It is
+// declared as a system app rather than dropped into /system/etc/user_app with the
+// others: it is built against targetSdkVersion 16, and on Android 14+ "pm install"
+// refuses anything below targetSdk 24 (INSTALL_FAILED_DEPRECATED_SDK_VERSION).
+// init.sh installs the user_app directory with pm install, so that route can not
+// work for this one. As a packaged system app PackageManager picks it up while
+// scanning the image and that check does not apply.
+//
+// It asks for SYSTEM_ALERT_WINDOW, which it is granted, and RECEIVE_BOOT_COMPLETED.
+// No priv-app permissions and no privapp whitelist entry are required.
+android_app_import {
+    name: "SetOrientation",
+    apk: "SetOrientation.apk",
+    certificate: "platform",
+}
