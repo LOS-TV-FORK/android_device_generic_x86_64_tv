@@ -116,7 +116,10 @@ service wpa_supplicant /vendor/bin/hw/wpa_supplicant -dd \
     disabled
     oneshot
 
-service logcat /system/bin/logcat -b all -v threadtime -f /data/log.txt
+# Debug logcat dump routed through init.sh "logcat": pre-creates /data/log.txt
+# as system:system 0640 (DEBUG-only, class debug) so RootFsProvider can read it
+# without root. Ordinary apps still cannot (other=---). See init.sh logcat case.
+service logcat /system/bin/sh /system/etc/init.sh logcat
     user root
     class debug
 

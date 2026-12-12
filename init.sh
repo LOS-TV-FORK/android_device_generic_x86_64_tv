@@ -1374,7 +1374,22 @@ case "$1" in
 		do_bootcomplete
 		;;
 	kmsg)
+		# Debug kernel log: pre-create as system:system 0640 (instead of
+		# root-only) so RootFsProvider can serve it without su. This case runs
+		# only under DEBUG (class debug). 0640 keeps ordinary apps out.
+		touch /data/kmsg.txt
+		chown 1000:1000 /data/kmsg.txt
+		chmod 0640 /data/kmsg.txt
 		dmesg -w > /data/kmsg.txt
+		;;
+	logcat)
+		# Debug logcat dump: same treatment as kmsg — /data/log.txt is
+		# pre-created system:system 0640 (DEBUG-only) so RootFsProvider can
+		# open it without root. Ordinary apps still cannot read it (other=---).
+		touch /data/log.txt
+		chown 1000:1000 /data/log.txt
+		chmod 0640 /data/log.txt
+		exec logcat -b all -v threadtime -f /data/log.txt
 		;;
 	init|"")
 		do_init
