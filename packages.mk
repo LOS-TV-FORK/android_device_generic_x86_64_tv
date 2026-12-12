@@ -132,6 +132,12 @@ PRODUCT_PACKAGES += blisspath boot-mode-selection.sh
 PRODUCT_PACKAGES += \
     DocumentsUI
 
+# Root-filesystem DocumentsProvider: exposes "/" as an extra root in the TV
+# picker so the whole device (incl. /data) can be browsed. Runs as system UID.
+# Source: frameworks/base/packages/RootFsProvider
+PRODUCT_PACKAGES += \
+    RootFsProvider
+
 # Native live installer (inert unless booted live from ISO).
 # Excluded entirely when BOARD_NATIVE_INSTALLER=false (see BoardConfig.mk).
 ifeq ($(BOARD_NATIVE_INSTALLER),true)
