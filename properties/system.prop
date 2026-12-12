@@ -35,3 +35,10 @@ bluetooth.profile.pan.panu.enabled=true
 bluetooth.profile.pbap.server.enabled=true
 bluetooth.profile.ccp.server.enabled=true
 bluetooth.profile.vcp.controller.enabled=true
+
+# Classic HFP SCO audio for legacy headsets (e.g. vivo TWS Air2):
+# audio-managed SCO (AMSCO) + software mSBC/CVSD datapath through the
+# BT Audio HAL HFP sessions. LE Audio (BAP unicast/broadcast) uses
+# separate session types and providers and is unaffected.
+bluetooth.sco.managed_by_audio=true
+bluetooth.hfp.software_datapath.enabled=true
