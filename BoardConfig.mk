@@ -288,3 +288,9 @@ include $(LOCAL_COMMON_TREE)/glodroid/BoardConfig_glodroid.mk
 # stagefright-plugins (see external/stagefright-plugins/codec2/Android.mk).
 # FFmpeg itself is built with VAAPI_DRM (external/ffmpeg/android configs).
 CONFIG_VAAPI := yes
+
+# Native installer (NativeInstaller app + installer-engine + live watcher).
+# Set to false to exclude all installer components from the build. The
+# installer-watch init service additionally only starts on live boots
+# (ro.boot.live=true, passed by the ISO grub) — see init.x86.rc.
+BOARD_NATIVE_INSTALLER ?= true

@@ -191,6 +191,10 @@ PRODUCT_COPY_FILES += \
 # Legacy Radeon (r600/radeon driver) bringup firmware, same method.
 PRODUCT_COPY_FILES += \
     $(foreach f,$(wildcard $(LOCAL_PATH)/firmware/radeon/*),$(f):$(TARGET_COPY_OUT_VENDOR)/firmware/radeon/$(notdir $(f)))
+# Native installer components — only when BOARD_NATIVE_INSTALLER=true
+# (see BoardConfig.mk). The installer-watch service itself additionally
+# only starts on live boots (ro.boot.live) — see init.x86.rc.
+ifeq ($(BOARD_NATIVE_INSTALLER),true)
 # NativeInstaller GRUB prebuilts (BIOS core.img/boot.img/modules,
 # UEFI BOOTX64.EFI/modules). Used only by the installer app.
 PRODUCT_COPY_FILES += \
@@ -208,6 +212,7 @@ PRODUCT_COPY_FILES += \
     $(foreach f,$(wildcard $(LOCAL_PATH)/installer/tools/bin/*),$(f):$(TARGET_COPY_OUT_SYSTEM)/etc/installer/tools/bin/$(notdir $(f)))
 PRODUCT_COPY_FILES += \
     $(foreach f,$(wildcard $(LOCAL_PATH)/installer/tools/lib/*),$(f):$(TARGET_COPY_OUT_SYSTEM)/etc/installer/tools/lib/$(notdir $(f)))
+endif
 
 # Go init
 ifeq ($(BOARD_IS_GO_BUILD),true)

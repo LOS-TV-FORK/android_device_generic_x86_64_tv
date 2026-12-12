@@ -132,6 +132,13 @@ service installer-watch /system/bin/sh /vendor/etc/installer/watch.sh
     user root
     group root
     seclabel u:r:installer_engine:s0
+    disabled
+
+# The watcher is only needed on live boots: the ISO grub passes
+# androidboot.live=true, which init exposes as ro.boot.live. On installed
+# systems the service stays disabled (no idle polling of the job file).
+on property:ro.boot.live=true
+    start installer-watch
 
 service vendor.boot-mode-selection /vendor/bin/boot-mode-selection.sh ${sys.shutdown.requested}
     user root

@@ -132,9 +132,12 @@ PRODUCT_PACKAGES += blisspath boot-mode-selection.sh
 PRODUCT_PACKAGES += \
     DocumentsUI
 
-# Native live installer (inert unless booted live from ISO)
+# Native live installer (inert unless booted live from ISO).
+# Excluded entirely when BOARD_NATIVE_INSTALLER=false (see BoardConfig.mk).
+ifeq ($(BOARD_NATIVE_INSTALLER),true)
 PRODUCT_PACKAGES += \
     NativeInstaller
+endif
 
 # Declare libtvsettings_vulkan.so public (nested system_ext layout)
 PRODUCT_PACKAGES += \
