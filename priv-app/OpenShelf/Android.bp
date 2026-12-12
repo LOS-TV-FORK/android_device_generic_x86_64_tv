@@ -1,0 +1,35 @@
+android_app_import {
+    name: "OpenShelf",
+    // Official upstream release APK, presigned with the developer's key (so
+    // self-update from GitHub works). Carries wingedpanther/openshelf#41 --
+    // INSTALL_PACKAGES declared + the unknown-sources gate skipped when that
+    // permission is granted. The allowlist below grants INSTALL_PACKAGES to this
+    // priv-app, so installs run silently with no user action. To upgrade, drop a
+    // newer official OpenShelf.apk over this file (the name is kept stable on
+    // purpose, so Android.bp never needs editing for a version bump).
+    //
+    // preprocessed: required for presigned APKs with targetSdk >= 30 -- the
+    // APK must stay byte-identical (v2 signature covers the whole file, and
+    // the build must not re-align or re-sign it). Implies presigned.
+    // skip_preprocessed_apk_checks: AGP compresses classes*.dex while this
+    // product enforces uncompressed dex for privileged apps; the official
+    // APK cannot be repacked without the developer's key. Compressed dex in
+    // a priv-app is a packaging-policy violation, not a runtime problem.
+    apk: "OpenShelf.apk",
+    privileged: true,
+    preprocessed: true,
+    skip_preprocessed_apk_checks: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "privapp_whitelist_io.github.wingedpanther.openshelf",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_io.github.wingedpanther.openshelf",
+    sub_dir: "permissions",
+    src: "privapp-permissions-io.github.wingedpanther.openshelf.xml",
+    filename_from_src: true,
+}

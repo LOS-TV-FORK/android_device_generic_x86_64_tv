@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="io.github.wingedpanther.openshelf">
+        <permission name="android.permission.INSTALL_PACKAGES"/>
+        <permission name="android.permission.INTERNET"/>
+        <permission name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+        <permission name="android.permission.REQUEST_DELETE_PACKAGES"/>
+        <permission name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
+    </privapp-permissions>
+</permissions>

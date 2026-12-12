@@ -84,8 +84,15 @@ PRODUCT_PACKAGES += \
     iw \
     iw_vendor
 
-# Neo Store - F-Droid client, preinstalled as privileged system app (INSTALL_PACKAGES)
-PRODUCT_PACKAGES += NeoStore
+# Neo Store - F-Droid client. Removed in favor of OpenShelf (TV-focused store
+# built from GitHub releases). The app source under priv-app/NeoStore/ was
+# removed as well; restore from git history if ever needed.
+# PRODUCT_PACKAGES += NeoStore
+
+# Open Shelf - Android TV app store (installs open-source TV apps from GitHub
+# releases). Privileged system app, kept presigned (upstream developer key)
+# so it can self-update with official release APKs.
+PRODUCT_PACKAGES += OpenShelf
 
 # usb.ids & pci.ids
 PRODUCT_PACKAGES += usb.ids pci.ids
